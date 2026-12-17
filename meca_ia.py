@@ -7,10 +7,14 @@ st.set_page_config(page_title="MecaIA - Diagnostic Auto", page_icon="🔧")
 st.title("🔧 MecaIA : Assistant Diagnostic Auto")
 st.caption("Décris la panne du véhicule pour obtenir un diagnostic structuré.")
 
-# Barre latérale pour la clé API et le bouton de réinitialisation
+# Récupération automatique de la clé API depuis les Secrets Streamlit
+api_key = st.secrets.get("GEMINI_API_KEY", "")
+
+# Barre latérale pour le bouton de réinitialisation (et clé manuelle uniquement si absent des Secrets)
 with st.sidebar:
-    st.header("⚙️ Paramètres")
-    api_key = st.text_input("Clé API Google Gemini", type="password", placeholder="Colle ta clé API ici...")
+    st.header("⚙️ Options")
+    if not api_key:
+        api_key = st.text_input("Clé API Google Gemini", type="password", placeholder="Colle ta clé API ici...")
     if st.button("🗑️ Nouveau diagnostic"):
         st.session_state.messages = []
         st.session_state.pop("chat", None)
@@ -45,7 +49,7 @@ for msg in st.session_state.messages:
 # Zone de saisie du client / apprenti
 if prompt := st.chat_input("Décris la panne (ex: Ma voiture diesel fume noir)..."):
     if not api_key:
-        st.error("⚠️ Veuillez entrer votre clé API Google Gemini dans le menu de gauche.")
+        st.error("⚠️ Clé API manquante. Configurez GEMINI_API_KEY dans les Secrets de Streamlit.")
         st.stop()
 
     # Afficher le message de l'utilisateur
