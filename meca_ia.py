@@ -1,7 +1,8 @@
+import time
 import streamlit as st
 from google import genai
 from google.genai import types
-from google.genai.errors import ClientError
+from google.genai.errors import APIError
 
 # 1. Configuration de la page
 st.set_page_config(page_title="Méca-IA | Diagnostic Auto", page_icon="🔧")
@@ -53,9 +54,6 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-import time
-from google.genai.errors import APIError
-
 # 6. Zone de saisie et envoi du message
 if prompt := st.chat_input("Ex : le démarreur tourne difficilement..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
@@ -71,11 +69,10 @@ if prompt := st.chat_input("Ex : le démarreur tourne difficilement..."):
                 try:
                     reponse = st.session_state.chat.send_message(prompt)
                     reponse_texte = reponse.text
-                    break  # Succès : on sort de la boucle
+                    break
                 except APIError as e:
-                    # Si erreur 503 (surcharge) ou 429 (limite de requêtes), on réessaie
                     if e.code in (429, 503) and essai < tentatives - 1:
-                        time.sleep(2 * (essai + 1))  # Attente de 2s, puis 4s
+                        time.sleep(2 * (essai + 1))
                     else:
                         st.error(
                             f"Les serveurs sont momentanément surchargés (Erreur {e.code}). "
@@ -91,8 +88,3 @@ if prompt := st.chat_input("Ex : le démarreur tourne difficilement..."):
             st.session_state.messages.append(
                 {"role": "assistant", "content": reponse_texte}
             )
-
-        except ClientError as e:
-            st.error(f"Erreur API Google GenAI ({e.code}) : {e.message}")
-        except Exception as e:
-            st.error(f"Une erreur inattendue est survenue : {e}")
