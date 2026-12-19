@@ -53,22 +53,45 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
+import time
+from google.genai.errors import APIError
+
 # 6. Zone de saisie et envoi du message
 if prompt := st.chat_input("Ex : le démarreur tourne difficilement..."):
-    # Afficher le message de l'utilisateur
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    # Générer et afficher la réponse de l'IA
     with st.chat_message("assistant"):
-        try:
-            with st.spinner("Analyse de la panne en cours..."):
-                reponse = st.session_state.chat.send_message(prompt)
-                st.markdown(reponse.text)
-                st.session_state.messages.append(
-                    {"role": "assistant", "content": reponse.text}
-                )
+        reponse_texte = None
+        tentatives = 3
+
+        with st.spinner("Analyse de la panne en cours..."):
+            for essai in range(tentatives):
+                try:
+                    reponse = st.session_state.chat.send_message(prompt)
+                    reponse_texte = reponse.text
+                    break  # Succès : on sort de la boucle
+                except APIError as e:
+                    # Si erreur 503 (surcharge) ou 429 (limite de requêtes), on réessaie
+                    if e.code in (429, 503) and essai < tentatives - 1:
+                        time.sleep(2 * (essai + 1))  # Attente de 2s, puis 4s
+                    else:
+                        st.error(
+                            f"Les serveurs sont momentanément surchargés (Erreur {e.code}). "
+                            "Veuillez réessayer dans quelques secondes."
+                        )
+                        break
+                except Exception as e:
+                    st.error(f"Une erreur inattendue est survenue : {e}")
+                    break
+
+        if reponse_texte:
+            st.markdown(reponse_texte)
+            st.session_state.messages.append(
+                {"role": "assistant", "content": reponse_texte}
+            )
+
         except ClientError as e:
             st.error(f"Erreur API Google GenAI ({e.code}) : {e.message}")
         except Exception as e:
