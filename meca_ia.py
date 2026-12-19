@@ -61,7 +61,7 @@ if prompt := st.chat_input("Décris la panne (ex: Ma voiture diesel fume noir)..
     if "chat" not in st.session_state:
         client = genai.Client(api_key=api_key)
         st.session_state.chat = client.chats.create(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash",
             config=types.GenerateContentConfig(
                 system_instruction=instructions_mecano,
                 temperature=0.2,
