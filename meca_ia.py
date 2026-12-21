@@ -8,6 +8,15 @@ from google.genai.errors import APIError
 
 # 1. Configuration de la page
 st.set_page_config(page_title="Méca-IA | Diagnostic Auto Pro", page_icon="🔧", layout="centered")
+# Masquer la barre d'outils Streamlit et l'icône GitHub en haut à droite
+st.markdown("""
+    <style>
+        #MainMenu {visibility: hidden;}
+        header {visibility: hidden;}
+        footer {visibility: hidden;}
+    </style>
+""", unsafe_allow_html=True)
+
 st.title("🔧 Méca-IA — Diagnostic Automobile")
 st.caption("Assistant de diagnostic mécanique : mode Automobiliste ou protocole Expert Atelier.")
 
