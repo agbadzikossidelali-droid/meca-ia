@@ -8,7 +8,7 @@ from google.genai.errors import APIError
 
 # 1. Configuration de la page
 st.set_page_config(page_title="Méca-IA | Diagnostic Auto Pro", page_icon="🔧", layout="centered")
-# Masquer le 4eme bouton de la barre d'actions (GitHub) et garder Share + les 3 points
+# Masquer uniquement le bouton de la barre d'actions (GitHub) et garder Share + les 3 points
 st.markdown("""
     <style>
         footer {visibility: hidden;}
