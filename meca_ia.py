@@ -8,17 +8,14 @@ from google.genai.errors import APIError
 
 # 1. Configuration de la page
 st.set_page_config(page_title="Méca-IA | Diagnostic Auto Pro", page_icon="🔧", layout="centered")
-# Masquer uniquement l'icône GitHub et les boutons de droite (garde le menu latéral)
+# Masquer uniquement l'icône GitHub (garde le menu latéral, les 3 points et Share)
 st.markdown("""
     <style>
-        #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
-        .stAppDeployButton {display: none !important;}
-        [data-testid="stToolbarActions"] {display: none !important;}
-        [data-testid="stDecoration"] {display: none !important;}
+        [data-testid="stActionButtonIcon"] svg[viewBox="0 0 24 24"] {display: none !important;}
+        a[href*="github.com"] {display: none !important;}
     </style>
 """, unsafe_allow_html=True)
-
 
 st.title("🔧 Méca-IA — Diagnostic Automobile")
 st.caption("Assistant de diagnostic mécanique : mode Automobiliste ou protocole Expert Atelier.")
