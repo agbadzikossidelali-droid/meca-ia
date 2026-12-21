@@ -8,12 +8,13 @@ from google.genai.errors import APIError
 
 # 1. Configuration de la page
 st.set_page_config(page_title="Méca-IA | Diagnostic Auto Pro", page_icon="🔧", layout="centered")
-# Masquer uniquement l'icône GitHub (garde le menu latéral, les 3 points et Share)
+# Masquer le 4eme bouton de la barre d'actions (GitHub) et garder Share + les 3 points
 st.markdown("""
     <style>
         footer {visibility: hidden;}
-        [data-testid="stActionButtonIcon"] svg[viewBox="0 0 24 24"] {display: none !important;}
-        a[href*="github.com"] {display: none !important;}
+        [data-testid="stToolbarActions"] > div:first-child {
+            display: none !important;
+        }
     </style>
 """, unsafe_allow_html=True)
 
